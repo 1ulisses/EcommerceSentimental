@@ -83,3 +83,15 @@ reviews_hyperlinks = re_hyperlinks(reviews_breakline)
 df_comments["re_hyperlinks"] = reviews_hyperlinks
 
 print_step_result(reviews, reviews_hyperlinks, idx_list=[10607])
+
+
+# %%
+def re_dates(text_list):
+    pattern = r"([0-2][0-9]|(3)[0-1])(\/|\.)(((0)[0-9])|((1)[0-2]))(\/|\.)\d{2,4}"
+    return [re.sub(pattern, " date ", r) for r in text_list]
+
+
+# %%
+reviews_dates = re_dates(reviews_hyperlinks)
+df_comments["re_dates"] = reviews_dates
+print_step_result(reviews_hyperlinks, reviews_dates, idx_list=[567])
