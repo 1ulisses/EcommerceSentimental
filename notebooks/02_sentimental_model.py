@@ -140,6 +140,7 @@ def re_numbers(text_list):
 
 
 # %%
+# E.g.
 reviews_numbers = re_numbers(reviews_money)
 df_comments["re_numbers"] = reviews_numbers
 
@@ -147,3 +148,35 @@ num_idx = find_changed_idx(reviews_money, reviews_numbers)
 print(f"re_dates matched {len(num_idx)} reviews, e.g. {num_idx[:10]}")
 
 print_step_result(reviews_money, reviews_numbers, idx_list=[101])
+
+
+# %%
+def re_negation(text_list):
+    return [re.sub("([nN][ãÃaA][oO][ñÑ]| [nN] )", " negation ", r) for r in text_list]
+
+
+# %%
+# E.g.
+reviews_negation = re_negation(reviews_numbers)
+df_comments["re_negation"] = reviews_negation
+
+neg_idx = find_changed_idx(reviews_numbers, reviews_negation)
+print(f"re_dates matched {len(neg_idx)} reviews, e.g. {neg_idx[:10]}")
+
+print_step_result(reviews_numbers, reviews_negation, idx_list=neg_idx[:2])
+
+
+# %%
+def re_special_chars(text_list):
+    return [re.sub("\W", " ", r) for r in text_list]
+
+
+# %%
+# E.g.
+reviews_special = re_special_chars(reviews_negation)
+df_comments["re_negation"] = reviews_special
+
+special_idx = find_changed_idx(reviews_negation, reviews_special)
+print(f"re_dates matched {len(special_idx)} reviews, e.g. {special_idx[:10]}")
+
+print_step_result(reviews_negation, reviews_special, idx_list=special_idx[:3])
