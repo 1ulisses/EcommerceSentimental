@@ -95,7 +95,7 @@ reviews_hyperlinks = re_hyperlinks(reviews_breakline)
 df_comments["re_hyperlinks"] = reviews_hyperlinks
 
 hyperlink_idx = find_changed_idx(reviews_breakline, reviews_hyperlinks)
-print(f"re_hyperlinks matched {len(hyperlink_idx)} reviews, e.g. {hyperlink_idx[:10]}")
+print(f"matched {len(hyperlink_idx)} reviews, e.g. {hyperlink_idx[:10]}")
 
 print_step_result(reviews_breakline, reviews_hyperlinks, idx_list=hyperlink_idx[:1])
 
@@ -112,7 +112,7 @@ reviews_dates = re_dates(reviews_hyperlinks)
 df_comments["re_dates"] = reviews_dates
 
 date_idx = find_changed_idx(reviews_hyperlinks, reviews_dates)
-print(f"re_dates matched {len(date_idx)} reviews, e.g. {date_idx[:10]}")
+print(f"matched {len(date_idx)} reviews, e.g. {date_idx[:10]}")
 
 print_step_result(reviews_hyperlinks, reviews_dates, idx_list=[1000])
 
@@ -129,7 +129,7 @@ reviews_money = re_money(reviews_dates)
 df_comments["re_money"] = reviews_money
 
 money_idx = find_changed_idx(reviews_dates, reviews_money)
-print(f"re_dates matched {len(money_idx)} reviews, e.g. {money_idx[:10]}")
+print(f"matched {len(money_idx)} reviews, e.g. {money_idx[:10]}")
 
 print_step_result(reviews_dates, reviews_money, idx_list=money_idx[:2])
 
@@ -145,7 +145,7 @@ reviews_numbers = re_numbers(reviews_money)
 df_comments["re_numbers"] = reviews_numbers
 
 num_idx = find_changed_idx(reviews_money, reviews_numbers)
-print(f"re_dates matched {len(num_idx)} reviews, e.g. {num_idx[:10]}")
+print(f"matched {len(num_idx)} reviews, e.g. {num_idx[:10]}")
 
 print_step_result(reviews_money, reviews_numbers, idx_list=[101])
 
@@ -161,7 +161,7 @@ reviews_negation = re_negation(reviews_numbers)
 df_comments["re_negation"] = reviews_negation
 
 neg_idx = find_changed_idx(reviews_numbers, reviews_negation)
-print(f"re_dates matched {len(neg_idx)} reviews, e.g. {neg_idx[:10]}")
+print(f"matched {len(neg_idx)} reviews, e.g. {neg_idx[:10]}")
 
 print_step_result(reviews_numbers, reviews_negation, idx_list=neg_idx[:2])
 
@@ -174,9 +174,28 @@ def re_special_chars(text_list):
 # %%
 # E.g.
 reviews_special = re_special_chars(reviews_negation)
-df_comments["re_negation"] = reviews_special
+df_comments["re_special_chars"] = reviews_special
 
 special_idx = find_changed_idx(reviews_negation, reviews_special)
-print(f"re_dates matched {len(special_idx)} reviews, e.g. {special_idx[:10]}")
+print(f"matched {len(special_idx)} reviews, e.g. {special_idx[:10]}")
 
 print_step_result(reviews_negation, reviews_special, idx_list=special_idx[:3])
+
+
+# %%
+def re_whitespaces(text_list):
+    whitespaces = [re.sub("\s+", " ", r) for r in text_list]
+    whitespaces_start = [re.sub("[ \t]+$", "", r) for r in whitespaces]
+    whitespaces_end = [re.sub("[ \t]+$", "", r) for r in whitespaces_start]
+    return whitespaces_end
+
+
+# %%
+# E.g.
+reviews_whitespaces = re_whitespaces(reviews_special)
+df_comments["re_whitespaces"] = reviews_whitespaces
+
+white_idx = find_changed_idx(reviews_special, reviews_whitespaces)
+print(f"matched {len(white_idx)} reviews, e.g. {white_idx[:10]}")
+
+print_step_result(reviews_special, reviews_whitespaces, idx_list=white_idx[:3])
