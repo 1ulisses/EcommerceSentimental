@@ -64,25 +64,38 @@ def re_breakline(text_list):
 
 
 # %%
+# E.g.
 reviews = list(df_comments["comment"].values)
 reviews_breakline = re_breakline(reviews)
 df_comments["re_breakline"] = reviews_breakline
-print_step_result(reviews, reviews_breakline, idx_list=[98])
+
+breakline_idx = [
+    i for i, (a, b) in enumerate(zip(reviews, reviews_breakline)) if a != b
+]
+print(f"re_breakline matched {len(breakline_idx)} reviews, e.g. {breakline_idx[:10]}")
+
+print_step_result(reviews, reviews_breakline, idx_list=[9])
 
 
 # %%
 def re_hyperlinks(text_list):
     pattern = (
-        "https?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
+        r"https?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
     )
     return [re.sub(pattern, " link ", r) for r in text_list]
 
 
 # %%
+# E.g.
 reviews_hyperlinks = re_hyperlinks(reviews_breakline)
 df_comments["re_hyperlinks"] = reviews_hyperlinks
 
-print_step_result(reviews, reviews_hyperlinks, idx_list=[10607])
+hyperlink_idx = [
+    i for i, (a, b) in enumerate(zip(reviews_breakline, reviews_hyperlinks)) if a != b
+]
+print(f"re_hyperlinks matched {len(hyperlink_idx)} reviews, e.g. {hyperlink_idx[:10]}")
+
+print_step_result(reviews_breakline, reviews_hyperlinks, idx_list=hyperlink_idx[:1])
 
 
 # %%
@@ -92,6 +105,30 @@ def re_dates(text_list):
 
 
 # %%
+# E.g.
 reviews_dates = re_dates(reviews_hyperlinks)
 df_comments["re_dates"] = reviews_dates
-print_step_result(reviews_hyperlinks, reviews_dates, idx_list=[567])
+
+date_idx = [
+    i for i, (a, b) in enumerate(zip(reviews_hyperlinks, reviews_dates)) if a != b
+]
+print(f"re_dates matched {len(date_idx)} reviews, e.g. {date_idx[:10]}")
+
+print_step_result(reviews_hyperlinks, reviews_dates, idx_list=[1000])
+
+
+# %%
+def re_money(text_list):
+    pattern = r"R\$\s*\d+(?:[.,]\s?\d+)*"
+    return [re.sub(pattern, " money ", r) for r in text_list]
+
+
+# %%
+# E.g.
+reviews_money = re_money(reviews_dates)
+df_comments["re_money"] = reviews_money
+
+money_idx = [i for i, (a, b) in enumerate(zip(reviews_dates, reviews_money)) if a != b]
+print(f"re_dates matched {len(money_idx)} reviews, e.g. {money_idx[:10]}")
+
+print_step_result(reviews_dates, reviews_money, idx_list=money_idx[:2])
