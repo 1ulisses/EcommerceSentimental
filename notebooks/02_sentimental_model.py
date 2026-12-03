@@ -72,10 +72,14 @@ print_step_result(reviews, reviews_breakline, idx_list=[98])
 
 # %%
 def re_hyperlinks(text_list):
-    pattern = "https[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
+    pattern = (
+        "https?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
+    )
     return [re.sub(pattern, " link ", r) for r in text_list]
 
 
 # %%
 reviews_hyperlinks = re_hyperlinks(reviews_breakline)
 df_comments["re_hyperlinks"] = reviews_hyperlinks
+
+print_step_result(reviews, reviews_hyperlinks, idx_list=[10607])
