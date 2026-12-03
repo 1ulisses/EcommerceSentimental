@@ -49,6 +49,12 @@ def find_patterns(re_pattern, text_list):
     return positions_dict
 
 
+def find_changed_idx(text_list_before, text_list_after):
+    return [
+        i for i, (a, b) in enumerate(zip(text_list_before, text_list_after)) if a != b
+    ]
+
+
 def print_step_result(text_list_before, text_list_after, idx_list):
     i = 1
     for idx in idx_list:
@@ -69,9 +75,7 @@ reviews = list(df_comments["comment"].values)
 reviews_breakline = re_breakline(reviews)
 df_comments["re_breakline"] = reviews_breakline
 
-breakline_idx = [
-    i for i, (a, b) in enumerate(zip(reviews, reviews_breakline)) if a != b
-]
+breakline_idx = find_changed_idx(reviews, reviews_breakline)
 print(f"re_breakline matched {len(breakline_idx)} reviews, e.g. {breakline_idx[:10]}")
 
 print_step_result(reviews, reviews_breakline, idx_list=[9])
@@ -90,9 +94,7 @@ def re_hyperlinks(text_list):
 reviews_hyperlinks = re_hyperlinks(reviews_breakline)
 df_comments["re_hyperlinks"] = reviews_hyperlinks
 
-hyperlink_idx = [
-    i for i, (a, b) in enumerate(zip(reviews_breakline, reviews_hyperlinks)) if a != b
-]
+hyperlink_idx = find_changed_idx(reviews_breakline, reviews_hyperlinks)
 print(f"re_hyperlinks matched {len(hyperlink_idx)} reviews, e.g. {hyperlink_idx[:10]}")
 
 print_step_result(reviews_breakline, reviews_hyperlinks, idx_list=hyperlink_idx[:1])
@@ -109,9 +111,7 @@ def re_dates(text_list):
 reviews_dates = re_dates(reviews_hyperlinks)
 df_comments["re_dates"] = reviews_dates
 
-date_idx = [
-    i for i, (a, b) in enumerate(zip(reviews_hyperlinks, reviews_dates)) if a != b
-]
+date_idx = find_changed_idx(reviews_hyperlinks, reviews_dates)
 print(f"re_dates matched {len(date_idx)} reviews, e.g. {date_idx[:10]}")
 
 print_step_result(reviews_hyperlinks, reviews_dates, idx_list=[1000])
@@ -128,7 +128,22 @@ def re_money(text_list):
 reviews_money = re_money(reviews_dates)
 df_comments["re_money"] = reviews_money
 
-money_idx = [i for i, (a, b) in enumerate(zip(reviews_dates, reviews_money)) if a != b]
+money_idx = find_changed_idx(reviews_dates, reviews_money)
 print(f"re_dates matched {len(money_idx)} reviews, e.g. {money_idx[:10]}")
 
 print_step_result(reviews_dates, reviews_money, idx_list=money_idx[:2])
+
+
+# %%
+def re_numbers(text_list):
+    return [re.sub("[0-9]+", " number ", r) for r in text_list]
+
+
+# %%
+reviews_numbers = re_numbers(reviews_money)
+df_comments["re_numbers"] = reviews_numbers
+
+num_idx = find_changed_idx(reviews_money, reviews_numbers)
+print(f"re_dates matched {len(num_idx)} reviews, e.g. {num_idx[:10]}")
+
+print_step_result(reviews_money, reviews_numbers, idx_list=[101])
