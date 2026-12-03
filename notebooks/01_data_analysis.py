@@ -20,9 +20,38 @@ df_customers = pd.read_csv("../data/olist_customers_dataset.csv")
 df_category = pd.read_csv("../data/product_category_name_translation.csv")
 
 # %%
-df_train = df_orders.merge(df_item, on="order_id", how="left")
-df_train = df_train.merge(df_order_pay, on="order_id", how="outer", validate="m:m")
-df_train = df_train.merge(df_reviews, on="order_id", how="outer")
-df_train = df_train.merge(df_products, on="product_id", how="outer")
-df_train = df_train.merge(df_customers, on="customer_id", how="outer")
-df_train = df_train.merge(df_sellers, on="seller_id", how="outer")
+datasets = [
+    df_customers,
+    df_geolocation,
+    df_orders,
+    df_item,
+    df_order_pay,
+    df_reviews,
+    df_products,
+    df_sellers,
+]
+names = [
+    "olist_customer",
+    "olist_geolocation",
+    "olist_orders",
+    "olist_order_items",
+    "olist_order_payments",
+    "olist_order_reviews",
+    "olist_products",
+    "olist_sellers",
+]
+
+data_info = pd.DataFrame({})
+data_info["dataset"] = names
+data_info["n_rows"] = [df.shape[0] for df in datasets]
+data_info["n_cols"] = [df.shape[1] for df in datasets]
+data_info["null_amount"] = [df.isnull().sum().sum() for df in datasets]
+data_info["qty_null_columns"] = [
+    len([col for col, null in df.isnull().sum().items() if null > 0]) for df in datasets
+]
+data_info["null_columns"] = [
+    ", ".join([col for col, null in df.isnull().sum().items() if null > 0])
+    for df in datasets
+]
+
+data_info.style.background_gradient()
